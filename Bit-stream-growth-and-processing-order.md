@@ -1,12 +1,13 @@
 Bit streams grow from right to left from position 0, the least significant position in the bit stream. Reasons for this:
 
 1. Lets least sig bit be RHB, most sig be LHB. Matches how we write number on paper with more sig column the leftmost column.
-2. By numbering bits starting from RHB, the value of a bit stream can easily be computed as the sum of b(i) * 2^i, for i = 0 to i = n - 1.
-3. Parabix requires this orientation to make carries work. Consider abcdefg. 1:1 mapping to bit stream would be gfedcba. If we process bit stream using additions, bits get carried from right to left, which means they get carried forward in the file.
+2. By numbering bits starting from RHB, the value of a bit stream can easily be computed as the sum of each bit position times the appropriate power of two: b(i) * 2^i, for i = 0 to i = n - 1.
+3. Parabix requires this orientation to make carries work. Consider abcdefg. 1:1 mapping to bit stream using the "build right to left" approach would be gfedcba. If we process bit stream using addition bits get carried from right to left, which means they get carried forward in the file. That's what we want
 
 For more on bit numbering, see https://en.wikipedia.org/wiki/Bit_numbering
 
-Example of implications of this strategy:
+### Example of implications of this strategy
+
 Reading CSV file, creating PEXT marker stream.
 
 a,c,12345
@@ -23,4 +24,4 @@ Continue this process eventually we get
 
 111110101
 
-This may appear backwards. Don't panic. When we load this stream later, we start processing at the least significant bit position on the RHS. This happens to correspond to the start of the file, so we're ok in terms of file order. It's actually easier for us that the LHS of the file is stored at the RHS of the bit stream, too.  We can count forward zeroes etc without having to worry about the length of the bit stream, which we would need to consider if we were processing the bit stream from left to right.
+This may appear backwards. Don't panic. When we load this stream later, we start processing at the least significant bit position on the RHS. These bits happen to encode information that correspond to the start of the file, so we're ok in terms of file/bit stream order. Further, it's actually easier for us to start processing at the RHS of the bit stream.  We can count forward zeroes etc without having to worry about the length of the bit stream, which we would need to consider if we were processing the bit stream from left to right.
